@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Para ti ❤️</title>
+
+<style>
+body{
+  margin:0;
+  background: radial-gradient(circle at center, #0f0f14 0%, #000 70%);
+  overflow:hidden;
+  font-family: Arial, sans-serif;
+  user-select:none;
+}
+
+/* Escena */
+#scene{
+  position:fixed;
+  inset:0;
+  will-change:transform;
+}
+
+/* Estrellas */
+.star{
+  position:absolute;
+  width:2px;
+  height:2px;
+  background:white;
+  opacity:.7;
+  animation: starMove linear infinite;
+}
+@keyframes starMove{
+  from{ transform:translateY(0); }
+  to{ transform:translateY(120vh); }
+}
+
+/* Textos */
+.txt{
+  position:absolute;
+  color:#6fb7ff;
+  white-space:nowrap;
+  font-size:26px;
+  text-shadow:0 0 10px rgba(111,183,255,.35);
+  animation: subir 10s linear forwards;
+}
+@keyframes subir{
+  from{ top:110vh; opacity:0; }
+  to{ top:-20vh; opacity:1; }
+}
+
+/* Corazón */
+.heart{
+  position:absolute;
+  font-size:24px;
+  pointer-events:none;
+  animation: pop 1s ease-out forwards;
+}
+@keyframes pop{
+  from{ transform:translate(-50%,-50%) scale(.6); opacity:1; }
+  to{ transform:translate(-50%,-120%) scale(1.2); opacity:0; }
+}
+
+/* Panel */
+#panel{
+  position:fixed;
+  left:12px;
+  bottom:12px;
+  display:flex;
+  gap:10px;
+  align-items:center;
+  background:rgba(0,0,0,.45);
+  padding:10px 14px;
+  border-radius:20px;
+  color:white;
+  font-size:14px;
+  z-index:10;
+}
+
+#btn{
+  border:none;
+  border-radius:14px;
+  padding:10px 14px;
+  background:#6fb7ff;
+  color:black;
+  font-weight:bold;
+  cursor:pointer;
+}
+
+#vol{
+  width:110px;
+}
+
+#hint{
+  position:fixed;
+  top:12px;
+  left:12px;
+  color:rgba(255,255,255,.7);
+  font-size:13px;
+  z-index:10;
+}
+</style>
+</head>
+
+<body>
+
+<div id="hint">Mueve el mouse / arrastra • Clic = ❤️ • Espacio = audio</div>
+
+<div id="scene"></div>
+
+<div id="panel">
+  <button id="btn">▶️ Audio</button>
+  <span>Vol</span>
+  <input id="vol" type="range" min="0" max="1" step="0.01" value="0.8">
+</div>
+
+<audio id="audio" loop>
+  <source src="audio.mp3" type="audio/mpeg">
+</audio>
+
+<script>
+const scene = document.getElementById("scene");
+const audio = document.getElementById("audio");
+const btn = document.getElementById("btn");
+const vol = document.getElementById("vol");
+
+/* Estrellas (pocas para que no se congele) */
+for(let i=0;i<40;i++){
+  const s=document.createElement("div");
+  s.className="star";
+  s.style.left=Math.random()*100+"%";
+  s.style.top=Math.random()*100+"%";
+  s.style.animationDuration=(8+Math.random()*10)+"s";
+  scene.appendChild(s);
+}
+
+/* FRASES – VERSIÓN HOMBRE */
+const frases = [
+  "Mi hombre ❤️",
+  "Mi amor",
+  "Eres mi lugar seguro",
+  "Gracias por llegar a mi vida",
+  "Contigo todo es mejor",
+  "Te elijo todos los días",
+  "Eres mi paz",
+  "Eres mi hogar",
+  "Mi vida contigo tiene sentido",
+  "No te suelto",
+  "Eres lo que siempre quise",
+  "Mi corazón es tuyo",
+  "Mi fuerza eres tú",
+  "Por siempre nosotros ♾️",
+  "Te amo más de lo que imaginas"
+];
+
+/* Control de textos */
+function countTexts(){
+  return scene.querySelectorAll(".txt").length;
+}
+
+function lanzarFrase(){
+  if(countTexts() > 14) return;
+  const t=document.createElement("div");
+  t.className="txt";
+  t.innerText=frases[Math.floor(Math.random()*frases.length)];
+  t.style.left=(Math.random()*80)+"vw";
+  t.style.fontSize=(20+Math.random()*14)+"px";
+  scene.appendChild(t);
+  setTimeout(()=>t.remove(),10000);
+}
+
+setInterval(lanzarFrase,1200);
+
+/* Audio */
+btn.onclick = async ()=>{
+  try{
+    if(audio.paused){
+      await audio.play();
+      btn.textContent="⏸️ Pausa";
+    }else{
+      audio.pause();
+      btn.textContent="▶️ Audio";
+    }
+  }catch(e){
+    alert("Toca otra vez para activar el audio");
+  }
+};
+
+audio.volume = Number(vol.value);
+vol.oninput = ()=> audio.volume = Number(vol.value);
+
+/* Tecla espacio */
+window.addEventListener("keydown",e=>{
+  if(e.code==="Space"){
+    e.preventDefault();
+    btn.click();
+  }
+});
+
+/* Movimiento suave */
+let tx=0,ty=0,cx=0,cy=0;
+function setTarget(x,y){
+  const mx=window.innerWidth/2;
+  const my=window.innerHeight/2;
+  tx=(x-mx)/mx;
+  ty=(y-my)/my;
+}
+
+window.addEventListener("mousemove",e=>setTarget(e.clientX,e.clientY));
+window.addEventListener("touchmove",e=>{
+  if(e.touches[0]) setTarget(e.touches[0].clientX,e.touches[0].clientY);
+},{passive:false});
+
+function anim(){
+  cx+=(tx-cx)*0.05;
+  cy+=(ty-cy)*0.05;
+  scene.style.transform=`translate(${cx*10}px,${cy*10}px)`;
+  requestAnimationFrame(anim);
+}
+anim();
+
+/* Corazón al clic */
+function heartAt(x,y){
+  const h=document.createElement("div");
+  h.className="heart";
+  h.textContent="❤️";
+  h.style.left=x+"px";
+  h.style.top=y+"px";
+  scene.appendChild(h);
+  setTimeout(()=>h.remove(),1000);
+}
+
+window.addEventListener("click",e=>heartAt(e.clientX,e.clientY));
+window.addEventListener("touchstart",e=>{
+  if(e.touches[0]) heartAt(e.touches[0].clientX,e.touches[0].clientY);
+},{passive:true});
+</script>
+
+</body>
+</html>
